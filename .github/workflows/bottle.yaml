@@ -53,8 +53,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/${{ env.FORMULA }}.rb
-          git commit -m "${{ env.FORMULA }}: update to ${{ steps.vars.outputs.tag }}"
-          git push
+          git commit -m "${{ env.FORMULA }}: update to ${{ steps.vars.outputs.tag }}" || exit 0
+          git push 
 
   build-bottles:
     needs: update-formula
