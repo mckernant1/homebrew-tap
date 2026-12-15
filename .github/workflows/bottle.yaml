@@ -64,7 +64,8 @@ jobs:
         include:
           - os: macos-26
           - os: macos-15
-          - os: macos-15-intel
+          - os: ubuntu-24.04
+          - os: ubuntu-22.04
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout tap
