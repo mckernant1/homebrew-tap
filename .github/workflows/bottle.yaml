@@ -1,5 +1,5 @@
 name: Build and Publish Homebrew Bottles
-run-name: Publish Bottles for ${{ inputs.formula }} ${{ inputs.tag }}
+run-name: Publish Bottles for ${{ steps.vars.outputs.formula }} on ${{ steps.vars.outputs.tag }}
 
 on:
   repository_dispatch:
@@ -56,7 +56,7 @@ jobs:
           echo "repo=$REPO" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-          TARBALL_URL="https://github.com{REPO}/archive/refs/tags/${TAG}.tar.gz"
+          TARBALL_URL="https://github.com/${REPO}/archive/refs/tags/${TAG}.tar.gz"
           curl -fsSL "$TARBALL_URL" -o source.tar.gz
           SHA256=$(sha256sum source.tar.gz | awk '{print $1}')
 
