@@ -4,6 +4,13 @@ class Numfacts < Formula
   url "https://github.com/mckernant1/numfacts/archive/refs/tags/v0.0.1.tar.gz"
   sha256 "130718fa47007444d47da1246f46151345c9f98703b663ccec92102e8a4bbcd5"
 
+  bottle do
+    root_url "https://github.com/mckernant1/numfacts/releases/download/v0.0.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "41ae00e7b6dc139af4c4b582cd32215b8a5b5d77c4e3c45dfaf46d8f76f6d5fd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e0b61d4da3a1de3b00a11f82669a73d5c38a7e64bfa1b6582ab6e104a13a4f00"
+    sha256 cellar: :any,                 x86_64_linux:  "129c9b1bea16336b37f8f89dc550ef03367dd75dd671748ea4a61643399a413a"
+  end
+
   depends_on "rust" => :build
 
   def install
