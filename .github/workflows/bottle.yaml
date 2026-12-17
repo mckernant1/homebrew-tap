@@ -1,4 +1,5 @@
 name: Build and Publish Homebrew Bottles
+run-name: Publish Bottles for ${{ inputs.formula }} ${{ inputs.tag }}
 
 on:
   repository_dispatch:
