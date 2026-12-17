@@ -28,35 +28,46 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.vars.outputs.tag }}
+      formula: ${{ steps.vars.outputs.formula }}
+      repo: ${{ steps.vars.outputs.repo }}
     steps:
       - name: Checkout tap
         uses: actions/checkout@v6
         with:
           ref: master
-
-      - name: Determine tag and update formula URL/SHA256
+      - name: Resolve inputs and update formula
         id: vars
         run: |
+          FORMULA="${{ github.event.client_payload.formula || github.event.inputs.formula }}"
+          REPO="${{ github.event.client_payload.repo || github.event.inputs.repo }}"
           TAG="${{ github.event.client_payload.tag || github.event.inputs.tag }}"
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
 
-          TARBALL_URL="https://github.com/${SOURCE_REPO}/archive/refs/tags/${TAG}.tar.gz"
-          curl -sL "$TARBALL_URL" -o source.tar.gz
+          if [ -z "$FORMULA" ] || [ -z "$TAG" ]; then
+            echo "Error: FORMULA ('$FORMULA') and TAG ('$TAG') must not be empty"
+            exit 1
+          fi
+
+          # Default REPO to owner/formula if not explicitly provided
+          if [ -z "$REPO" ]; then
+            REPO="${{ github.repository_owner }}/${FORMULA}"
+          fi
+
+          echo "formula=$FORMULA" >> "$GITHUB_OUTPUT"
+          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          TARBALL_URL="https://github.com{REPO}/archive/refs/tags/${TAG}.tar.gz"
+          curl -fsSL "$TARBALL_URL" -o source.tar.gz
           SHA256=$(sha256sum source.tar.gz | awk '{print $1}')
 
-          # Update url and sha256 in Formula/auto-updater.rb
-          sed -i "s|url \".*\"|url \"$TARBALL_URL\"|" Formula/${{ inputs.formula }}.rb
-          sed -i "s|sha256 \".*\"|sha256 \"$SHA256\"|" Formula/${{ inputs.formula }}.rb
-
-          # Remove existing bottle block before rebuilding
-          ruby -i -pe 'BEGIN{skip=false}; skip=true if /^\s*bottle do/; if skip; skip=false if /^\s*end/; next; end' Formula/${{ inputs.formula }}.rb
-
+          sed -i "s|url \".*\"|url \"$TARBALL_URL\"|" "Formula/${FORMULA}.rb"
+          sed -i "s|sha256 \".*\"|sha256 \"$SHA256\"|" "Formula/${FORMULA}.rb"
       - name: Commit updated formula
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/${{ inputs.formula }}.rb
-          git commit -m "${{ inputs.formula }}: update to ${{ steps.vars.outputs.tag }}" || exit 0
+          git add Formula/${{ steps.vars.outputs.formula }}.rb
+          git commit -m "${{ steps.vars.outputs.formula }}: update to ${{ steps.vars.outputs.tag }}" || exit 0
           git push 
 
   build-bottles:
@@ -84,6 +95,8 @@ jobs:
       - name: Build bottle
         run: |
           TAG="${{ needs.update-formula.outputs.tag }}"
+          FORMULA="${{ needs.update-formula.outputs.formula }}"
+          SOURCE_REPO="${{ needs.update-formula.outputs.repo }}"
           ROOT_URL="https://github.com/${SOURCE_REPO}/releases/download/${TAG}"
           TAP_NAME="${{ github.repository_owner }}/tap"
           
@@ -93,8 +106,8 @@ jobs:
           mkdir -p "$(brew --repository)/Library/Taps/${{ github.repository_owner }}"
           ln -sf "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/${{ github.repository_owner }}/homebrew-tap"
 
-          brew install --build-bottle "${TAP_NAME}/${{ inputs.formula }}"
-          brew bottle --json --root-url="$ROOT_URL" "${TAP_NAME}/${{ inputs.formula }}"
+          brew install --build-bottle "${TAP_NAME}/${FORMULA}"
+          brew bottle --json --root-url="$ROOT_URL" "${TAP_NAME}/${FORMULA}"
 
           # Fix Homebrew's local double-dash (--) filename quirk to single-dash (-)
           for f in *--*.bottle.tar.gz; do
@@ -133,6 +146,7 @@ jobs:
 
       - name: Merge bottle block into formula and push
         run: |
+          FORMULA="${{ needs.update-formula.outputs.formula }}"
           mkdir -p "$(brew --repository)/Library/Taps/${{ github.repository_owner }}"
           ln -sf "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/${{ github.repository_owner }}/homebrew-tap"
           brew trust "${{ github.repository_owner }}/tap"
@@ -141,6 +155,6 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/${{ inputs.formula }}.rb
-          git commit -m "${{ inputs.formula }}: add ${{ needs.update-formula.outputs.tag }} bottles"
+          git add Formula/${FORMULA}.rb
+          git commit -m "${FORMULA}: add ${{ needs.update-formula.outputs.tag }} bottles"
           git push
