@@ -1,5 +1,5 @@
 name: Build and Publish Homebrew Bottles
-run-name: Publish Bottles for ${{ steps.vars.outputs.formula }} on ${{ steps.vars.outputs.tag }}
+run-name: "Publish Bottles for ${{ github.event.client_payload.formula || github.event.inputs.formula }} (${{ github.event.client_payload.tag || github.event.inputs.tag }})"
 
 on:
   repository_dispatch:
@@ -26,6 +26,7 @@ defaults:
 jobs:
   update-formula:
     runs-on: ubuntu-latest
+    name: "Update Formula (${{ github.event.client_payload.formula || github.event.inputs.formula }} ${{ github.event.client_payload.tag || github.event.inputs.tag }})"
     outputs:
       tag: ${{ steps.vars.outputs.tag }}
       formula: ${{ steps.vars.outputs.formula }}
@@ -71,6 +72,7 @@ jobs:
           git push 
 
   build-bottles:
+    name: "Build ${{ needs.update-formula.outputs.formula }} (${{ matrix.os }})"
     needs: update-formula
     strategy:
       fail-fast: false
@@ -118,7 +120,7 @@ jobs:
       - name: Upload bottle assets to auto-updater GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          repository: ${{ inputs.repo }}
+          repository: ${{ needs.update-formula.outputs.repo }}
           tag_name: ${{ needs.update-formula.outputs.tag }}
           files: "*.bottle.tar.gz"
           token: ${{ secrets.RELEASE_GITHUB_TOKEN }}
@@ -130,6 +132,7 @@ jobs:
           path: "*.bottle.json"
 
   publish-bottle-block:
+    name: "Publish ${{ needs.update-formula.outputs.formula }} ${{ needs.update-formula.outputs.tag }} Bottle Block"
     needs: [update-formula, build-bottles]
     runs-on: macos-15
     steps:
