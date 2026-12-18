@@ -5,10 +5,10 @@ class Numfacts < Formula
   sha256 "595ddc37d5bdb93d07e1a0a6da476abdf45b533c7a5f6b3381127ba3d9b2b8ef"
 
   bottle do
-    root_url "https://github.com/mckernant1/numfacts/archive/refs/tags/v0.0.4.tar.gz"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9805a612001bacd78f08080da5a9a5da56d85d25f19323dc67e929e574c1e7d0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5947ab876af13f726fe6e6eefe91d29dfea20efb726e86561679f2cca24b8a28"
-    sha256 cellar: :any,                 x86_64_linux:  "eb57f8d39a30881c7d43f06b9911b6403efbf2dc6407aa73b835446e02ce27d0"
+    root_url "https://github.com/mckernant1/numfacts/releases/download/v0.0.4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c7f868b5642496dfdd5a89af947900b8773bd4a67d04b229e49130c417837e08"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "213603d433d1760e04f913f8c9aa7cbdf0d9497f9a910406bf4d4402a56f8c93"
+    sha256 cellar: :any,                 x86_64_linux:  "704c59087e919f38f82d21f7cde626ec697e88b31f72827bbb93621e396a75c0"
   end
 
   depends_on "rust" => :build
