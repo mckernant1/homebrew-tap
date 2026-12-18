@@ -17,8 +17,12 @@ class AutoUpdater < Formula
 
   def install
     system "cargo", "install", "--locked", "--root", prefix, "--path", "."
-    bash_completion.install "completions/auto-updater.bash"
-    zsh_completion.install "completions/_auto-updater"
+    completions_dir = Dir["target/release/build/auto-updater-*/out/completions"].first
+    if completions_dir
+      bash_completion.install "#{completions_dir}/auto-updater.bash" => "auto-updater"
+      zsh_completion.install "#{completions_dir}/_auto-updater"
+      fish_completion.install "#{completions_dir}/auto-updater.fish"
+    end
   end
 
   def caveats; <<~EOS
