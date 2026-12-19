@@ -15,6 +15,12 @@ class Numfacts < Formula
 
   def install
     system "cargo", "install", "--locked", "--root", prefix, "--path", "."
+    completions_dir = Dir["target/release/build/numfacts-*/out/completions"].first
+    if completions_dir
+      bash_completion.install "#{completions_dir}/numfacts.bash" => "numfacts"
+      zsh_completion.install "#{completions_dir}/_numfacts"
+      fish_completion.install "#{completions_dir}/numfacts.fish"
+    end
   end
 
   test do
