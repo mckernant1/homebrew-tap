@@ -134,13 +134,16 @@ jobs:
   publish-bottle-block:
     name: "Publish ${{ needs.update-formula.outputs.formula }} ${{ needs.update-formula.outputs.tag }} Bottle Block"
     needs: [update-formula, build-bottles]
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout tap
         uses: actions/checkout@v7
         with:
           ref: master
-
+      - name: Set up Homebrew on Linux
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          echo "/home/linuxbrew/.linuxbrew/bin" >> $GITHUB_PATH
       - name: Download all bottle JSONs
         uses: actions/download-artifact@v8
         with:
