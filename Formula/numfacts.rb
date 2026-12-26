@@ -14,6 +14,7 @@ class Numfacts < Formula
   depends_on "rust" => :build
 
   def install
+    ENV["CARGO_TARGET_DIR"] = buildpath/"target"
     system "cargo", "install", *std_cargo_args
 
     completions_dir = Dir["target/release/build/numfacts-*/out/completions"].first
