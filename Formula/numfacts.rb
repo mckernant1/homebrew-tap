@@ -17,7 +17,7 @@ class Numfacts < Formula
     ENV["CARGO_TARGET_DIR"] = buildpath/"target"
     system "cargo", "install", *std_cargo_args
 
-    completions_dir = Dir["target/release/build/numfacts-*/out/completions"].first
+    completions_dir = Dir["#{buildpath}/target/release/build/numfacts/**/out/completions"].first
     odie "Could not find generated completions directory" unless completions_dir
 
     bash_completion.install "#{completions_dir}/numfacts.bash" => "numfacts"
