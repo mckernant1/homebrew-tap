@@ -14,13 +14,14 @@ class Numfacts < Formula
   depends_on "rust" => :build
 
   def install
-    system "cargo", "install", "--locked", "--root", prefix, "--path", "."
+    system "cargo", "install", *std_cargo_args
+
     completions_dir = Dir["target/release/build/numfacts-*/out/completions"].first
-    if completions_dir
-      bash_completion.install "#{completions_dir}/numfacts.bash" => "numfacts"
-      zsh_completion.install "#{completions_dir}/_numfacts"
-      fish_completion.install "#{completions_dir}/numfacts.fish"
-    end
+    odie "Could not find generated completions directory" unless completions_dir
+
+    bash_completion.install "#{completions_dir}/numfacts.bash" => "numfacts"
+    zsh_completion.install "#{completions_dir}/_numfacts"
+    fish_completion.install "#{completions_dir}/numfacts.fish"
   end
 
   test do
